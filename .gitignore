@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Downloaded Stockfish engine binary (fetched on first run)
+chessvision/engine_bin/
+
+# Generated / debug sample images (kept out of version control)
+samples/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Claude Code / agent tooling (not part of the project)
+.claude/
+.agents/

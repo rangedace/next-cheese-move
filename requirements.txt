@@ -1,0 +1,10 @@
+# Runtime
+python-chess>=1.11
+pillow>=10.0
+numpy>=1.24
+streamlit>=1.30
+streamlit-paste-button>=0.1.2
+
+# Only needed to (re)build the bundled cburnett templates via
+# tools/build_default_templates.py - the shipped templates.npz works without it.
+pymupdf>=1.24
