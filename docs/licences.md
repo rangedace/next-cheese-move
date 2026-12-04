@@ -2,7 +2,7 @@
 
 ## Code d’origine
 
-L’arbre du commit e86eceb et le README de tenmeh/chess-screenshot-to-move ne contiennent ni fichier de licence ni mention accordant une licence de redistribution. L’autorisation de publier une image dérivée n’est donc pas établie. Le workflow conserve GHCR désactivé par défaut. Obtenir une autorisation couvrant les sources et les gabarits ou une licence amont compatible avant diffusion du dérivé. [Projet original](https://github.com/tenmeh/chess-screenshot-to-move) · [Documentation GitHub](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository)
+L’arbre du commit e86eceb et le README de tenmeh/chess-screenshot-to-move ne contiennent ni fichier de licence ni mention accordant une licence de redistribution. L’autorisation de redistribuer une image dérivée n’est donc pas établie. GHCR crée les nouveaux packages avec une visibilité privée par défaut. Une diffusion du dérivé requiert une autorisation couvrant les sources et les gabarits ou une licence amont compatible. [Projet original](https://github.com/tenmeh/chess-screenshot-to-move) · [Visibilité des packages GHCR](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry#pushing-container-images)
 
 ## Moteur, reconnaissance et illustrations
 
@@ -27,4 +27,4 @@ Les versions du backend proviennent de l’environnement Linux de l’image. Les
 
 Le fichier package-lock.json indique les versions exactes et les licences déclarées pour les dépendances npm et leurs variantes optionnelles. L’inventaire contient MIT, ISC, BSD, Apache-2.0, MPL-2.0, LGPL-3.0-or-later, BlueOak-1.0.0, Python-2.0, CC-BY-4.0, CC0 et des expressions combinées. Next.js, React, Tailwind et shadcn/ui sont sous MIT, chess.js sous BSD-2-Clause, Lucide sous ISC avec les attributions Feather applicables. Le composant Button local utilise la composition Radix Slot et CVA. [Lockfile du frontend](../frontend/package-lock.json)
 
-Avant publication, archiver les textes de licence et attributions des composants **effectivement livrés** dans les deux images finales, y compris Node, Python, Debian, bibliothèques natives, fontes éventuelles, artwork et dépendances intégrées aux bundles. Rendre disponibles les sources correspondantes selon les conditions des licences concernées. L’inventaire des métadonnées et le contrôle manuel du workflow ne constituent pas une autorisation de l’auteur amont.
+Pour une redistribution des images, archiver les textes de licence et attributions des composants **effectivement livrés**, y compris Node, Python, Debian, bibliothèques natives, fontes éventuelles, artwork et dépendances intégrées aux bundles. Rendre disponibles les sources correspondantes selon les conditions des licences concernées.

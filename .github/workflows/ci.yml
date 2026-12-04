@@ -32,7 +32,7 @@ jobs:
         run: docker compose down
   publish:
     needs: verify
-    if: github.event_name == 'workflow_dispatch' && vars.GHCR_LICENSE_CLEARED == 'true' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -44,10 +44,12 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - run: |
+      - name: Build and publish Docker images
+        run: |
           docker compose -p chessvision build
           for service in frontend backend; do
             tag="ghcr.io/${GITHUB_REPOSITORY,,}-$service:$GITHUB_SHA"
             docker tag "chessvision-$service" "$tag"
             docker push "$tag"
+            printf -- '- `%s`\n' "$tag" >> "$GITHUB_STEP_SUMMARY"
           done
