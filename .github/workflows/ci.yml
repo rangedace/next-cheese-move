@@ -46,7 +46,8 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
       - name: Build and publish Docker images
         run: |
-          docker compose -p chessvision build
+          docker compose -p chessvision build --provenance=false \
+            --build-arg CHESSVISION_SOURCE="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           for service in frontend backend; do
             tag="ghcr.io/${GITHUB_REPOSITORY,,}-$service:$GITHUB_SHA"
             docker tag "chessvision-$service" "$tag"
