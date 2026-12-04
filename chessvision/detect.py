@@ -14,6 +14,10 @@ def _autocrop_board(img: Image.Image) -> Image.Image:
     Digital screenshots are often already the bare board. When there is a
     surrounding margin of near-uniform color, trim it so the 8x8 grid lines up.
     """
+    from .grid import locate
+    region = locate(img)
+    if region:
+        return img.crop(region)
     gray = np.asarray(img.convert("L"), dtype=np.float32)
     h, w = gray.shape
     col_var = gray.var(axis=0)
@@ -69,9 +73,11 @@ def _label_ink(board_gray: np.ndarray, row: int) -> float:
     """
     y0 = row * SQUARE_PX
     sq = board_gray[y0:y0 + SQUARE_PX, 0:SQUARE_PX]
-    bg = np.median(np.concatenate([sq[:6, :6].ravel(), sq[-6:, :6].ravel()]))
-    strip = sq[0:int(SQUARE_PX * 0.5), 0:int(SQUARE_PX * 0.13)]  # tall, hard-left
-    return float(np.mean(np.abs(strip - bg) > 45))
+    bg = np.median(sq[22:44, 2:7])
+    ink = np.abs(sq[2:21, 2:14] - bg) > 45
+    # A slightly displaced crop can leave a horizontal edge in the strip.
+    ink[ink.sum(axis=1) >= 10] = False
+    return float(ink.mean())
 
 
 def detect_flip(board: Image.Image) -> bool | None:
@@ -84,7 +90,7 @@ def detect_flip(board: Image.Image) -> bool | None:
     Digit '1' carries much less ink than '8', so comparing the top and bottom
     labels' ink decides it - no OCR, no per-font templates. Kept deliberately
     conservative: it returns None unless there is a clear, label-sized signal,
-    so a coordinate-free board is never mis-flipped.
+    so a coordinate-free board usually has no orientation hint.
     """
     gray = np.asarray(board.convert("L"), dtype=np.float32)
     top = _label_ink(gray, 0)
@@ -92,7 +98,7 @@ def detect_flip(board: Image.Image) -> bool | None:
     hi, lo = max(top, bottom), min(top, bottom)
     # Require a real label (bounded ink, not a piece filling the strip) and a
     # clear top/bottom asymmetry.
-    if hi < 0.03 or hi > 0.6 or hi - lo < 0.4 * hi:
+    if hi < 0.03 or hi > 0.32 or hi - lo < hi / 3:
         return None
     return top < bottom  # less ink on top => top label is '1' => black's view
 

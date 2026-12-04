@@ -1,0 +1,53 @@
+name: ChessVision
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: pip install -r backend/requirements.txt pytest httpx ruff
+      - run: ruff check backend tests
+      - run: npm ci && npm run lint && npm run typecheck && npm test
+        working-directory: frontend
+      - run: docker compose up -d --build --wait --wait-timeout 120
+      - name: Test native engine and recognition
+        run: |
+          docker compose cp backend:/usr/local/bin/stockfish "$RUNNER_TEMP/stockfish"
+          STOCKFISH_PATH="$RUNNER_TEMP/stockfish" python -m pytest -q
+      - run: python tools/smoke.py
+      - run: pip install playwright && playwright install --with-deps chromium && python tools/browser_smoke.py
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down
+  publish:
+    needs: verify
+    if: github.event_name == 'workflow_dispatch' && vars.GHCR_LICENSE_CLEARED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - run: |
+          docker compose -p chessvision build
+          for service in frontend backend; do
+            tag="ghcr.io/${GITHUB_REPOSITORY,,}-$service:$GITHUB_SHA"
+            docker tag "chessvision-$service" "$tag"
+            docker push "$tag"
+          done

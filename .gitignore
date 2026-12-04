@@ -18,3 +18,11 @@ Thumbs.db
 # Claude Code / agent tooling (not part of the project)
 .claude/
 .agents/
+
+node_modules/
+.next/
+data/
+*.tsbuildinfo
+.env
+.pytest_cache/
+.ruff_cache/

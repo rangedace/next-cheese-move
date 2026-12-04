@@ -75,16 +75,20 @@ class TemplateLibrary:
 
     def classify(self, square: Image.Image) -> str:
         """Return a piece symbol (P, n, ...) or '.' for an empty square."""
+        return self.match(square)[0]
+
+    def match(self, square: Image.Image) -> tuple[str, float]:
+        """Symbol and heuristic similarity, from zero to one."""
         core = _core(_gray(square))
         if _energy(core) < self.empty_threshold:
-            return "."
+            return ".", 1 - _energy(core) / self.empty_threshold
         probe = _normalize(core)
         best_sym, best_score = ".", -np.inf
         for sym, tmpl in self._norm.items():
             score = float(np.dot(probe, tmpl))  # cosine similarity == NCC
             if score > best_score:
                 best_sym, best_score = sym, score
-        return best_sym
+        return best_sym, max(0.0, min(1.0, best_score))
 
     def save(self, path: str) -> None:
         Path(path).parent.mkdir(parents=True, exist_ok=True)
