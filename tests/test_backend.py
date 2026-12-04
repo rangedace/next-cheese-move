@@ -6,13 +6,52 @@ from pathlib import Path
 import chess
 import pytest
 from fastapi.testclient import TestClient
-from PIL import ImageDraw
+from PIL import Image, ImageDraw
 
 from backend import config, store
 from backend.analysis import position
 from backend.app import app
 from chessvision import detect, fen, recognize
 from chessvision.render import render
+
+
+def test_thin_outline_preserves_piece_color_when_shifted():
+    def pawn(background, foreground, offset=0):
+        image = Image.new("L", (64, 64), background)
+        draw = ImageDraw.Draw(image)
+        draw.ellipse((17, 9 + offset, 46, 36 + offset), fill=foreground, outline=35)
+        draw.polygon(
+            [
+                (x, y + offset)
+                for x, y in (
+                    (30, 29),
+                    (19, 49),
+                    (15, 52),
+                    (15, 55),
+                    (48, 55),
+                    (48, 52),
+                    (45, 49),
+                    (34, 29),
+                )
+            ],
+            fill=foreground,
+            outline=35,
+        )
+        if foreground == 249:
+            draw.line((22, 53 + offset, 41, 53 + offset), fill=215)
+        return image
+
+    white = pawn(233, 249)
+    black = pawn(131, 89)
+    library = recognize.TemplateLibrary(
+        {
+            "P": recognize._core(recognize._gray(white)),
+            "p": recognize._core(recognize._gray(black)),
+        },
+        empty_threshold=4,
+    )
+    assert library.classify(pawn(233, 249, offset=3)) == "P"
+    assert library.classify(pawn(131, 89, offset=3)) == "p"
 
 
 @pytest.mark.parametrize("flipped", [False, True])
@@ -108,8 +147,6 @@ def test_engine_history_and_limits(client):
 
 
 def test_find_board_with_webpage_margin():
-    from PIL import Image, ImageDraw
-
     from chessvision.grid import locate
 
     image = Image.new("RGB", (1400, 850), "#202020")

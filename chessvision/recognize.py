@@ -21,6 +21,7 @@ from PIL import Image
 
 SQUARE_PX = 64
 MARGIN = 6            # px of border ring used for background / trimmed from core
+MATCH_PX = 26
 PIECES = "PNBRQKpnbrqk"  # the 12 distinct piece kinds
 
 
@@ -66,12 +67,18 @@ def _normalize(vec: np.ndarray) -> np.ndarray:
     return v / n if n > 1e-6 else v
 
 
+def _match_vector(core: np.ndarray) -> np.ndarray:
+    """Reduce sensitivity to thin outlines shifting between aligned captures."""
+    resized = Image.fromarray(core).resize((MATCH_PX, MATCH_PX), Image.Resampling.BILINEAR)
+    return _normalize(np.asarray(resized))
+
+
 class TemplateLibrary:
     def __init__(self, pieces: dict[str, np.ndarray], empty_threshold: float):
         # pieces: {symbol: background-subtracted core template (float array)}
         self.pieces = pieces
         self.empty_threshold = empty_threshold
-        self._norm = {s: _normalize(t) for s, t in pieces.items()}
+        self._norm = {s: _match_vector(t) for s, t in pieces.items()}
 
     def classify(self, square: Image.Image) -> str:
         """Return a piece symbol (P, n, ...) or '.' for an empty square."""
@@ -80,9 +87,10 @@ class TemplateLibrary:
     def match(self, square: Image.Image) -> tuple[str, float]:
         """Symbol and heuristic similarity, from zero to one."""
         core = _core(_gray(square))
-        if _energy(core) < self.empty_threshold:
-            return ".", 1 - _energy(core) / self.empty_threshold
-        probe = _normalize(core)
+        energy = _energy(core)
+        if energy < self.empty_threshold:
+            return ".", 1 - energy / self.empty_threshold
+        probe = _match_vector(core)
         best_sym, best_score = ".", -np.inf
         for sym, tmpl in self._norm.items():
             score = float(np.dot(probe, tmpl))  # cosine similarity == NCC
